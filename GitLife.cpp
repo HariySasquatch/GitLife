@@ -202,6 +202,49 @@ vector<LifeEvent> createEvents() {
     });
 
     pool.push_back({
+        "Vaccination",
+        {
+            {"Begin Screaming Loudly", "You scream as loud as possible hoping that it doesn't hurt.", -1, 0.0, +6},
+            {"Sit There Peacefully", "You sit there peacefully as the doctor vaccinates you.", 5, 0.0, +8},
+            {"Begin Hitting Everything in Sight", "You begin punching everything and successfully are not vaccinated.", -5, 0.0, -7}
+        },
+        2,
+        4
+    });
+
+    pool.push_back({
+        "Candy Man",
+        {
+            {"Run Away", "You run away from a suspicious White van offering free candy.", 4, 0.0, 0},
+            {"Score Some Free Candy", "You go up to the Candy Van and actually get free candy!", -1, +5.0, 0},
+        },
+        6,
+        9
+    });
+
+    pool.push_back({
+        "A Game of Chess",
+        {
+            {"Move the pawn to take the king", "The opponent immediately laughs in your face as you boldy cheat at chess, you are disqualified.", -5, 0.0, 0},
+            {"Move the rook to D8", "You move the rook to D8 successfully scoring a checkmate, you win the match.", 5, 300.0, 0},
+            {"Turn the pawn into a queen", "A rook takes the queen as soon as it changed, you lose the match.", -1, 0.0, 0}
+        },
+        6,
+        40
+    });
+
+    pool.push_back({
+        "Identity Theft",
+        {
+            {"Hire a Lawyer", "The legal battle is expensive but clears your name.", 5, -400.0, -5},
+            {"Do Nothing", "Scammers ruin your credit score and drain some cash.", -10, -200.0, -10},
+            {"Track Them Yourself", "You find the scammer online and threaten them.", 2, 0.0, -2}
+        },
+        22,
+        65
+    });
+
+    pool.push_back({
         "Bullied",
         {
             {"Punch Them", "You begin punching the snot out of your bullies, they give you 25 dollars and run away.", -3, 25.0, 5},
@@ -448,7 +491,7 @@ int main() {
 
     while (player.isAlive() && player.getLifePoints() > minLifePoints) {
         if (player.getAge() == 18) {
-            cout << "\n--- You turned 18! Automatically applying for an Office Worker job ---\n";
+            cout << "\n--- You turned 18! Automatically applying for a job ---\n";
             if (player.applyJob(&jobPool[2])) {
                 cout << "Success! You are now an Office Worker earning a salary.\n";
             } else {
