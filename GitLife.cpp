@@ -8,33 +8,18 @@
  --- GitLife Ver 0.76 ---
 - Contains:
     - Character Creation (limited to name)
-    - Event addition and randomization
+    - Event addition and randomization and age appropriation
     - main aging loop
     - LifePoint system
     - Job (scary)
     - bug fixes
 - Needs:
-    - Jobs
-    - More events
     - more stuff to do in general like maybe recreational stuff, or owning things to increase life points
-    - make it so that certain events can only be encountered later in life
-    - anything else tbh
+    - anything else
 */
+
 using namespace std;
 using namespace chrono_literals;
-
-
-// these are jobs I think
-enum class Title {
-    None,
-    Student,
-    Teacher,
-    Police,
-    Fire_Fighter,
-    Nurse,
-    Doctor,
-    Streamer,
-};
 
 struct Job {
     string name;
@@ -62,8 +47,6 @@ struct LifeEvent {
 
 
 class Person {
-private:
-    //Person has
     string name;
     int age;
     double wealth;
@@ -76,12 +59,10 @@ private:
     int historyCount = 0;
     int* healthPtr = &health;
     bool alive;
-    Title activetitle;
-    vector<Title> earnedtitle;
 
 public:
     Person(string startName, int startAge, double startWealth, int startLifePoints=25, int startingLifeQuota=25, int quotaR=25) :
-    name(move(startName)), age(startAge), wealth(startWealth), health(100), lifePoints(startLifePoints), lifeQuota(startingLifeQuota), quotaRaise(quotaR), currentJob(nullptr),  alive(true),activetitle(Title::None) {}
+    name(move(startName)), age(startAge), wealth(startWealth), health(100), lifePoints(startLifePoints), lifeQuota(startingLifeQuota), quotaRaise(quotaR), currentJob(nullptr),  alive(true) {}
 
     string getName() const {return name;}
     int getAge() const{return age;}
@@ -91,13 +72,8 @@ public:
     int getLifeQuota() const{return lifeQuota;}
     bool isAlive() const{return alive;}
 
-    // Added a method to modify/increase the quota safely from main
     void raiseQuota() {
         lifeQuota += quotaRaise;
-    }
-
-    void ChangeTitle(Title newtitle) {
-        activetitle = newtitle;
     }
 
     void ageOneYear() {
@@ -135,9 +111,6 @@ public:
     }
 };
 
-//1.
-
-
 // Here is where to add more events
 vector<LifeEvent> createEvents() {
     vector<LifeEvent> pool;
@@ -169,8 +142,8 @@ vector<LifeEvent> createEvents() {
             {"Punch it", "You punch the Sasquatch; You Die.", -100, 0.0, -100},
             {"Shoot it", "You shoot the Sasquatch in the chest and it runs away.", -4, 0.0, 0}
         },
-        10,
-        30
+        21,
+        35
     });
 
     pool.push_back({
@@ -180,14 +153,14 @@ vector<LifeEvent> createEvents() {
             {"Ignore It", "You walk past. The cat meows sadly at you.", -1, 0.0, 0},
             {"Feed It", "You buy a can of tuna and feed it on the sidewalk.", 3, -5.0, 2}
         },
-        5,
+        8,
         15
     });
 
     pool.push_back({
         "School Science Fair",
         {
-            {"Build a Volcano", "Classic choice. It erupts cleanly and wins third place.", 4, 0.0, 0},
+            {"Build a Baking Soda Volcano", "Classic choice. It erupts cleanly and wins third place.", 4, 0.0, 0},
             {"Cheat", "You copy a project from the internet. You get caught and suspended.", -8, 0.0, -5},
             {"Procrastinate", "You build nothing and bring an empty box. Everyone laughs.", -2, 0.0, 0}
         },
@@ -198,7 +171,7 @@ vector<LifeEvent> createEvents() {
     pool.push_back({
         "Crypto Craze",
         {
-            {"Buy the Dip", "The coin crashes completely. You lose your savings.", -2, -250.0, 0},
+            {"Buy as Much as Possible", "The coin crashes completely. You lose your savings.", -2, -250.0, 0},
             {"HODL", "You ignore the market completely and maintain your sanity.", 3, 0.0, 0},
             {"Sell Everything", "You cash out at the perfect time and make a profit.", 5, 500.0, 0}
         },
@@ -229,6 +202,18 @@ vector<LifeEvent> createEvents() {
     });
 
     pool.push_back({
+        "Bullied",
+        {
+            {"Punch Them", "You begin punching the snot out of your bullies, they give you 25 dollars and run away.", -3, 25.0, 5},
+            {"Report Them to Your Teacher", "You report them and the teacher suspends them for 5 years.", 0, 0.0, -2},
+            {"Do nothing", "The Bullies take 10 dollars and beat you up.", -8, -10.0, -11},
+            {"tell your Parents", "They Immediately locate the bully and scold them, you get 20 dollars from your parents.", -2, 20.0, -3}
+        },
+        5,
+        18
+    });
+
+    pool.push_back({
         "Midlife Crisis",
         {
             {"Buy a Sports Car", "It looks cool but insurance costs a fortune.", 6, -1000.0, 0},
@@ -240,7 +225,7 @@ vector<LifeEvent> createEvents() {
     });
 
     pool.push_back({
-        "Bad Investment Deal",
+        "Investment Deal",
         {
             {"Trust Your Friend", "Your friend runs a pyramid scheme. You lose cash.", -6, -500.0, 0},
             {"Say No", "Your friend gets mad at you, but your money is safe.", 2, 0.0, 0}
@@ -261,7 +246,7 @@ vector<LifeEvent> createEvents() {
     });
 
     pool.push_back({
-        "Inheritance Windfall",
+        "Inheritance",
         {
             {"Invest Wisely", "You put the money into a safe index fund.", 4, 1000.0, 0},
             {"Spend on Vacation", "You fly first class to a tropical island.", 12, -200.0, 5},
@@ -281,6 +266,28 @@ vector<LifeEvent> createEvents() {
         101
     });
 
+    pool.push_back({
+        "Common Cold",
+        {
+            {"Go to the Doctor", "The Dcotor treats you, you feel better but your wallet feels emptier.", 3, -350.0, 15},
+            {"Thug it Out", "You self medicate and save hundreds from not seeing the doctor.", -5, -55.0, 4},
+            {"Chug Some Water and Hope", "you drink water in hopes that you'll feel better.", -7, 0.0, -10}
+        },
+        17,
+        101
+    });
+
+    pool.push_back({
+        "Explosive Diarrhea",
+        {
+            {"Go to the Doctor", "The Dcotor treats you, you feel better but your wallet feels emptier.", 3, -350.0, 15},
+            {"Thug it Out", "You self medicate and save hundreds from not seeing the doctor.", -6, -55.0, -5},
+            {"Chug Some Water and Hope", "you drink water in hopes that you'll feel better.", -10, 0.0, -35}
+        },
+        65,
+        101
+    });
+
     return pool;
 }
 
@@ -291,16 +298,16 @@ vector<Job> createJobs() {
         "Fast Food Worker",
         5,
         15.0,
-        14,
+        15,
         10
     });
 
     jobs.push_back({
-        "Retail Associate",
-        8,
-        18.0,
+        "Retail Employee",
+        6,
+        15.0,
         16,
-        15
+        12
     });
 
     jobs.push_back({
@@ -329,7 +336,7 @@ vector<Job> createJobs() {
 
     jobs.push_back({
         "Office worker",
-        18,
+        15,
         50.0,
         18,
         35
@@ -337,7 +344,7 @@ vector<Job> createJobs() {
 
     jobs.push_back({
         "Teacher",
-        22,
+        20,
         55.0,
         22,
         40
@@ -345,9 +352,9 @@ vector<Job> createJobs() {
 
     jobs.push_back({
         "Police",
-        25,
-        65.0,
-        21,
+        24,
+        67.0,
+        23,
         45
     });
 
@@ -369,24 +376,24 @@ vector<Job> createJobs() {
 
     jobs.push_back({
         "Manager",
-        35,
-        85.0,
-        24,
-        60
+        33,
+        87.0,
+        23,
+        62
     });
 
     jobs.push_back({
         "Software Engineer",
-        40,
-        110.0,
-        18,
+        42,
+        115.0,
+        25,
         65
     });
 
     jobs.push_back({
         "Doctor",
-        60,
-        180.0,
+        70,
+        185.0,
         26,
         80
     });
@@ -394,14 +401,14 @@ vector<Job> createJobs() {
     jobs.push_back({
         "CEO",
         100,
-        350.0,
-        30,
-        95
+        375.0,
+        28,
+        115
     });
 
     return jobs;
 }
-// randomization of event things
+// randomization of events
 void runEvent(Person& person, const LifeEvent& event) {
     cout << "\n!!! " << event.title << " !!! \n";
     for (size_t i = 0; i < event.choices.size(); ++i) {
@@ -413,7 +420,7 @@ void runEvent(Person& person, const LifeEvent& event) {
         cout << "Choose an option: ";
         if (!(cin >> choiceIndex)) {
             cin.clear();
-            cin.ignore(10000, '\n'); // Clear input stream properly on error
+            cin.ignore(10000, '\n');
             choiceIndex = 0;
         }
     }
@@ -431,17 +438,15 @@ int main() {
 
     Person player(name, 0, 0.0, 25);
     vector<LifeEvent> eventPool = createEvents();
-    vector<Job> jobPool = createJobs(); // Maintained tracking of your job list
+    vector<Job> jobPool = createJobs();
 
     const int minLifePoints = -10;
 
     player.applyGreeting();
 
-    // Clear buffer once after entering name so cin.get() doesn't immediately skip age 0
     cin.ignore(10000, '\n');
 
     while (player.isAlive() && player.getLifePoints() > minLifePoints) {
-        // Balanced: Added automatic job application check once you hit 18 to give player a career
         if (player.getAge() == 18) {
             cout << "\n--- You turned 18! Automatically applying for an Office Worker job ---\n";
             if (player.applyJob(&jobPool[2])) {
@@ -457,25 +462,24 @@ int main() {
         player.ageOneYear();
         cout << "Age: " << player.getAge() << " | Wealth: $" << player.getWealth() << " | Health: " << player.getHealth() << " | Life Points: " << player.getLifePoints() << "\n";
 
-        // Balanced: End state condition check where player successfully reaches age 100
+        // achievement for reaching 100
         if (player.getAge() >= 100) {
             cout << "\n SUCCESS! You have reached the legendary age of 100! \n";
             break;
         }
 
-        // 1. Create a temporary container for events matching the player's age
         vector<LifeEvent> availableEvents;
 
-        // 2. Loop through the global event pool to check age limits
+
         for (const auto& event : eventPool) {
             if (player.getAge() >= event.minAge && player.getAge() <= event.maxAge) {
-                availableEvents.push_back(event); // Valid event found!
+                availableEvents.push_back(event);
             }
         }
 
         if (!availableEvents.empty()) {
             size_t idx = static_cast<size_t>(rand()) % availableEvents.size();
-            // Fixed: changed from eventPool[idx] to availableEvents[idx] to actually use the filtered age-checked vector
+
             runEvent(player, availableEvents[idx]);
         }
 
@@ -490,7 +494,7 @@ int main() {
                 cout << "You fell short of the decade quota!\n";
                 break;
             }
-            // Fixed: 'quota' didn't exist in main, replaced with the public player setter function
+
             player.raiseQuota();
             cout << "Quota passed! Next decade quota: " << player.getLifeQuota() << "\n";
         }
