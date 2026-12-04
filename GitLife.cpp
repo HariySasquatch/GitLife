@@ -5,7 +5,7 @@
 #include <thread>
 
 /*
- --- GitLife Ver 0.76 ---
+ --- GitLife Ver 0.99 ---
 - Contains:
     - Character Creation (limited to name)
     - Event addition and randomization and age appropriation
@@ -61,7 +61,7 @@ class Person {
     bool alive;
 
 public:
-    Person(string startName, int startAge, double startWealth, int startLifePoints=25, int startingLifeQuota=25, int quotaR=25) :
+    Person(string startName, int startAge, double startWealth, int startLifePoints=25, int startingLifeQuota=18, int quotaR=20) :
     name(move(startName)), age(startAge), wealth(startWealth), health(100), lifePoints(startLifePoints), lifeQuota(startingLifeQuota), quotaRaise(quotaR), currentJob(nullptr),  alive(true) {}
 
     string getName() const {return name;}
@@ -106,8 +106,8 @@ public:
         cout << "   Welcome to GitLife! \n", this_thread::sleep_for(1s),
         cout << "   Here you'll play as someone of your choosing, \n", this_thread::sleep_for(2.5s);
         cout << "   and live a life as them! \n", this_thread::sleep_for(1.5s);
-        printf("   you have a quota of %d,it goes up by %d every decade\n", lifeQuota, quotaRaise), this_thread::sleep_for(4s);
-        cout << "   Goodluck!", this_thread::sleep_for(2s);
+        printf("   you have a quota of %d, it goes up by %d every decade\n", lifeQuota, quotaRaise), this_thread::sleep_for(4s);
+        cout << "   Goodluck! \n", this_thread::sleep_for(2s);
     }
 };
 
@@ -270,8 +270,18 @@ vector<LifeEvent> createEvents() {
     pool.push_back({
         "Investment Deal",
         {
-            {"Trust Your Friend", "Your friend runs a pyramid scheme. You lose cash.", -6, -500.0, 0},
+            {"Trust Your Friend and Put $500 in", "Your friend runs a pyramid scheme; You lose every penny.", -6, -500.0, 0},
             {"Say No", "Your friend gets mad at you, but your money is safe.", 2, 0.0, 0}
+        },
+        25,
+        55
+    });
+
+    pool.push_back({
+        "Investment Deal",
+        {
+            {"Trust Your Friend and Put $500 in", "Your friend made 5x profits on his Pineapple Reselling business, he gives you double your investment.", -6, 1000.0, 0},
+            {"Say No", "Your friend gets mad at you, he then brags to you about making 10x profits.", 2, 0.0, 0}
         },
         25,
         55
@@ -295,7 +305,7 @@ vector<LifeEvent> createEvents() {
             {"Spend on Vacation", "You fly first class to a tropical island.", 12, -200.0, 5},
             {"Donate It", "You give it all to charity and feel fulfilled.", 20, 0.0, 0}
         },
-        60,
+        40,
         90
     });
 
@@ -316,7 +326,7 @@ vector<LifeEvent> createEvents() {
             {"Thug it Out", "You self medicate and save hundreds from not seeing the doctor.", -5, -55.0, 4},
             {"Chug Some Water and Hope", "you drink water in hopes that you'll feel better.", -7, 0.0, -10}
         },
-        17,
+        2,
         101
     });
 
@@ -327,7 +337,7 @@ vector<LifeEvent> createEvents() {
             {"Thug it Out", "You self medicate and save hundreds from not seeing the doctor.", -6, -55.0, -5},
             {"Chug Some Water and Hope", "you drink water in hopes that you'll feel better.", -10, 0.0, -35}
         },
-        65,
+        2,
         101
     });
 
@@ -451,7 +461,7 @@ vector<Job> createJobs() {
 
     return jobs;
 }
-// randomization of events
+
 void runEvent(Person& person, const LifeEvent& event) {
     cout << "\n!!! " << event.title << " !!! \n";
     for (size_t i = 0; i < event.choices.size(); ++i) {
@@ -460,8 +470,9 @@ void runEvent(Person& person, const LifeEvent& event) {
 
     int choiceIndex = 0;
     while (choiceIndex < 1 || static_cast<size_t>(choiceIndex) > event.choices.size()) {
-        cout << "Choose an option: ";
+        cout << "\n Choose an option: ";
         if (!(cin >> choiceIndex)) {
+            cout << "Please enter a valid option \n";
             cin.clear();
             cin.ignore(10000, '\n');
             choiceIndex = 0;
@@ -505,9 +516,9 @@ int main() {
         player.ageOneYear();
         cout << "Age: " << player.getAge() << " | Wealth: $" << player.getWealth() << " | Health: " << player.getHealth() << " | Life Points: " << player.getLifePoints() << "\n";
 
-        // achievement for reaching 100
+        // little fun achievement for reaching 100
         if (player.getAge() >= 100) {
-            cout << "\n SUCCESS! You have reached the legendary age of 100! \n";
+            cout << "\n Horray! You have reached the legendary age of 100! \n";
             break;
         }
 
@@ -520,6 +531,7 @@ int main() {
             }
         }
 
+        // randomization of events
         if (!availableEvents.empty()) {
             size_t idx = static_cast<size_t>(rand()) % availableEvents.size();
 
@@ -531,7 +543,7 @@ int main() {
         }
 
         if (player.getAge() % 10 == 0) {
-            cout << "\n[Decade Check] Target Life Points: " << player.getLifeQuota()
+            cout << "\nDecade Check; Target Life Points: " << player.getLifeQuota()
                  << " | Current: " << player.getLifePoints() << "\n";
             if (player.getLifePoints() < player.getLifeQuota()) {
                 cout << "You fell short of the decade quota!\n";
@@ -539,12 +551,12 @@ int main() {
             }
 
             player.raiseQuota();
-            cout << "Quota passed! Next decade quota: " << player.getLifeQuota() << "\n";
+            cout << "You Live to see another decade! Next decade quota: " << player.getLifeQuota() << "\n";
         }
     }
 
-    cout << "\n    GAME OVER    \n"
-         << player.getName() << " ended at age " << player.getAge()
+    cout << "\n === GAME OVER === \n"
+         << player.getName() << " ended at age " << player.getAge() << " due to an unexpected heart attack in front of a WalMart."
          << " with " << player.getLifePoints() << " Life Points.\n";
 
     return 0;
